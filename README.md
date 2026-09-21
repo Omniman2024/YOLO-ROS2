@@ -9,55 +9,121 @@ This project addresses these critical challenges by developing a high-performanc
 ##  Repository Architecture
 
 Our project is structured to ensure a clean separation between data processing, machine learning experimentation, and robotics simulation.
-
 ```text
- YOLO-ROS2
- ┣  dataset/                   # Datasets containing ground_truth, images and labels
- ┃ ┣  ground_truth/            # Original bounding boxes
- ┃ ┃ ┣  test/
- ┃ ┃ ┣  train/
- ┃ ┃ ┗  val/
- ┃ ┣  img/                     # Image files
- ┃ ┃ ┣  test/
- ┃ ┃ ┣  train/
- ┃ ┃ ┗  val/
- ┃ ┗  labels/                  # YOLO format label text files
- ┃   ┣  test/
- ┃   ┣  train/
- ┃   ┗  val/
- ┣  kaggle_evolution/          # Hyperparameter evolution folder (can be directly downloaded and run in Kaggle)
- ┃ ┣  img/                     # Image files
- ┃ ┃ ┣  test/
- ┃ ┃ ┣  train/
- ┃ ┃ ┗  val/
- ┃ ┣  labels/                  # YOLO format label text files
- ┃ ┃ ┣  test/
- ┃ ┃ ┣  train/
- ┃ ┃ ┗  val/
- ┃ ┣  csdd.yaml                # Configuration for evolution
- ┃ ┣  hyp.simulation.yaml      # Hyperparameters used for evolution
- ┃ ┗  evolution_script.ipynb   # Code Notebook running genetic algorithm
- ┣ championDNA.yaml            # champion set of hyperparameters found after running GA for 43 generations   
- ┣  kaggle_training/           # Model training folder (can be directly downloaded and run in Kaggle)
- ┃ ┣  img/                     # Image files
- ┃ ┃ ┣  test/
- ┃ ┃ ┣  train/
- ┃ ┃ ┗  val/
- ┃ ┣  labels/                  # YOLO format label text files
- ┃ ┃ ┣  test/
- ┃ ┃ ┣  train/
- ┃ ┃ ┗  val/
- ┃ ┣  csdd.yaml                # Configuration for training
- ┃ ┣  hyp.simulation.yaml      # Hyperparameters used for training
- ┃ ┗  training_script.ipynb    # Code Notebook running the model training
- ┣  analysis.py                # script for analysis and error metrics
- ┣  create_config.py           # script for twisting configs
- ┣  overlaying_gt.py           # script for overlaying given ground truth on the images
- ┣  oversample_rust.py         # script for manual oversampling of the minority class
- ┣  prepare_labels.py          # script for preparing labels for the images
- ┣  resize_script.py           # script for resizing the original images to optimize processing power
- ┣  test_run.py                # script for test running the model on any particular image
- ┗  README.md                  # Project documentation
+└── omniman2024-yolo-ros2/
+    ├── README.md                                        # Project documentation
+    ├── analysis.py                                      # script for analysis and error metrics
+    ├── championDNA.yaml                                 # champion set of hyperparameters found after running GA for 43 generations  
+    ├── create_config.py                                 # script for twisting configs
+    ├── overlaying_gt.py                                 # script for overlaying given ground truth on the images
+    ├── oversample_rust.py                               # script for manual oversampling of the minority class
+    ├── prepare_labels.py                                # script for preparing labels for the images
+    ├── resize_script.py                                 # script for resizing the original images to optimize processing power
+    ├── test_run.py                                      # script for test running the model on any particular image
+    ├── dataset/                                         # Datasets containing ground_truth, images and labels
+    │   ├── ground_truth/                                # Original bounding boxes
+    │   │   ├── test/
+    │   │   ├── train/
+    │   │   └── val/
+    │   ├── img/                                         # Image files
+    │   │   ├── test/
+    │   │   ├── train/
+    │   │   └── val/
+    │   └── labels/                                      # YOLO format label text files
+    │       ├── test/
+    │       ├── train/
+    │       └── val/
+    ├── kaggle_evolution/                                # Hyperparameter evolution folder (can be directly downloaded and run in Kaggle)
+    │   ├── csdd.yaml                                    # Configuration for evolution
+    │   ├── evolution_script.ipynb                       # Code Notebook running genetic algorithm
+    │   ├── hyp.simulation.yaml                          # Hyperparameters used for evolution
+    │   ├── img/                                         # Image files
+    │   │   ├── test/
+    │   │   ├── train/
+    │   │   └── val/
+    │   └── labels/                                      # YOLO format label text files
+    │       ├── test/ 
+    │       ├── train/
+    │       └── val/
+    ├── kaggle_training/                                 # Model training folder (can be directly downloaded and run in Kaggle)
+    │   ├── csdd.yaml                                    # Configuration for training
+    │   ├── hyp.simulation.yaml                          # Hyperparameters used for training
+    │   ├── training_script.ipynb                        # Code Notebook running the model training
+    │   ├── img/                                         # Image files
+    │   │   ├── test/
+    │   │   ├── train/
+    │   │   └── val/
+    │   └── labels/                                      # YOLO format label text files
+    │       ├── test/
+    │       ├── train/
+    │       └── val/
+    └── src/
+        └── conveyor_belt/
+            ├── CMakeLists.txt
+            ├── package.xml
+            ├── include/
+            │   └── conveyor_belt/
+            │       └── conveyor_belt_plugin.hpp
+            ├── launch/
+            │   └── robot.launch.py
+            ├── meshes/
+            │   ├── base_link.STL
+            │   ├── belt_link.STL
+            │   ├── box/
+            │   │   ├── base_link.stl
+            │   │   ├── box.dae
+            │   │   ├── mantech.dae
+            │   │   └── mantech.mtl
+            │   ├── elements/
+            │   │   ├── base_component_base_link.stl
+            │   │   ├── piston_holder_base_link.stl
+            │   │   ├── ramp_base_link.stl
+            │   │   ├── scanner_base_link.stl
+            │   │   └── storage_base_link.stl
+            │   └── variants/
+            │       ├── box1/
+            │       │   └── box.dae
+            │       ├── box2/
+            │       │   └── box.dae
+            │       ├── box3/
+            │       │   └── box.dae
+            │       ├── box4/
+            │       │   └── box.dae
+            │       ├── box5/
+            │       │   └── box.dae
+            │       ├── box6/
+            │       │   └── box.dae
+            │       ├── img0554/
+            │       │   └── box.dae
+            │       ├── img0583/
+            │       │   └── box.dae
+            │       ├── img0641/
+            │       │   └── box.dae
+            │       └── img0771/
+            │           └── box.dae
+            ├── scripts/
+            │   ├── conveyor_relay.py
+            │   ├── csdd_inference_node.py
+            │   ├── spawn_object.py
+            │   ├── spawn_sequence.py
+            │   └── spawn_static_model.py
+            ├── src/
+            │   └── conveyor_belt_plugin.cpp
+            ├── urdf/
+            │   ├── base_component.urdf.xacro
+            │   ├── box.urdf.xacro
+            │   ├── conveyor_belt.urdf.xacro
+            │   ├── conveyor_belt_no_accessories.urdf.xacro
+            │   ├── piston.urdf.xacro
+            │   ├── piston_holder.urdf.xacro
+            │   ├── ramp.urdf.xacro
+            │   ├── scanner.urdf.xacro
+            │   ├── storage.urdf.xacro
+            │   ├── support_block.urdf.xacro
+            │   └── transfer_ramp.urdf.xacro
+            └── worlds/
+                └── conveyor_world.sdf
+
 ```
 
 ##  Machine Learning Pipeline & 3-Stage Experimentation
